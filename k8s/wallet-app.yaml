@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: wallet-app
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 8080
+      targetPort: 8080
+  selector:
+    app: wallet-app
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallet-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wallet-app
+  template:
+    metadata:
+      labels:
+        app: wallet-app
+    spec:
+      containers:
+        - name: wallet-app
+          image: ballthoven/digital-wallet-system:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://wallet-db:5432/Digital-Wallet-System"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "Digital-Wallet-System"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "Kamsi12345"
